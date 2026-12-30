@@ -3,7 +3,7 @@
 use std::f64::consts::PI;
 
 use crate::error::MapError;
-use crate::types::{LngLat, ScreenPoint, TileCoord, ViewportSize};
+use crate::types::{LngLat, MapCamera, ScreenPoint, TileCoord, ViewportSize};
 
 /// Maximum representable Web Mercator latitude in degrees (`atan(sinh(pi))`).
 pub const MAX_MERCATOR_LAT: f64 = 85.051_128_779_806_59;
@@ -202,4 +202,64 @@ pub fn visible_tiles(
         }
     }
     Ok(placements)
+}
+
+/// Zoom level [`fit_bounds`] picks when the bounds collapse to a single point.
+pub const FIT_BOUNDS_MAX_ZOOM: f64 = 19.0;
+
+/// Computes a camera that frames `points` inside `viewport` with `padding_px` of margin
+/// on every side, mirroring Genio's `fitBounds(points, { padding: [40, 40] })`.
+///
+/// The center is the midpoint of the points' Web Mercator bounds and the zoom is the
+/// largest value at which the bounds fit inside the padded viewport (capped at
+/// [`FIT_BOUNDS_MAX_ZOOM`], clamped to `[MIN_ZOOM, MAX_ZOOM]`). Longitudes are wrapped
+/// individually before projection, so bounds spanning the antimeridian frame the whole
+/// world. Returns [`MapError::InvalidInput`] for an empty point list, a non-finite
+/// coordinate, or a padding that leaves no drawable viewport area.
+pub fn fit_bounds(points: &[LngLat], viewport: ViewportSize, padding_px: f64) -> Result<MapCamera, MapError> {
+    let _ = viewport.rgba_byte_len()?;
+    if points.is_empty() {
+        return Err(MapError::InvalidInput("fit_bounds requires at least one point".to_owned()));
+    }
+    if !padding_px.is_finite() || padding_px < 0.0 {
+        return Err(MapError::InvalidInput(format!(
+            "padding must be finite and non-negative, got {padding_px}"
+        )));
+    }
+    let avail_w = f64::from(viewport.width) - 2.0 * padding_px;
+    let avail_h = f64::from(viewport.height) - 2.0 * padding_px;
+    if avail_w <= 0.0 || avail_h <= 0.0 {
+        return Err(MapError::InvalidInput(format!(
+            "padding {padding_px} leaves no drawable viewport area in {}x{}",
+            viewport.width, viewport.height
+        )));
+    }
+
+    let (mut min_nx, mut min_ny, mut max_nx, mut max_ny) =
+        (f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
+    for point in points {
+        let (nx, ny) = lng_lat_to_norm(*point)?;
+        min_nx = min_nx.min(nx);
+        max_nx = max_nx.max(nx);
+        min_ny = min_ny.min(ny);
+        max_ny = max_ny.max(ny);
+    }
+
+    let span_x = max_nx - min_nx;
+    let span_y = max_ny - min_ny;
+    let mut zoom = FIT_BOUNDS_MAX_ZOOM;
+    if span_x > 0.0 {
+        zoom = zoom.min((avail_w / (span_x * TILE_SIZE)).log2());
+    }
+    if span_y > 0.0 {
+        zoom = zoom.min((avail_h / (span_y * TILE_SIZE)).log2());
+    }
+    let zoom = zoom.clamp(MIN_ZOOM, MAX_ZOOM);
+    let center = norm_to_lng_lat((min_nx + max_nx) * 0.5, (min_ny + max_ny) * 0.5)?;
+    Ok(MapCamera {
+        center,
+        zoom,
+        bearing: None,
+        pitch: None,
+    })
 }

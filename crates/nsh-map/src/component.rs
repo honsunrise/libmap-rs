@@ -30,7 +30,8 @@ use crate::compositor::{
 };
 use crate::geojson::GeoJsonDocument;
 use crate::projection::{
-    clamp_lat, clamp_zoom, lng_lat_to_screen, pan_center, screen_to_lng_lat, visible_tiles, wrap_lng,
+    clamp_lat, clamp_zoom, fit_bounds, lng_lat_to_screen, pan_center, screen_to_lng_lat, visible_tiles,
+    wrap_lng,
 };
 use crate::tiles::{
     AuthorizedTileTarget, DecodedTile, MAX_TILE_BYTES, TileCache, authorize_component_tile,
@@ -171,6 +172,27 @@ impl MapViewApi {
         let cam = self.camera.get_untracked();
         let vp = self.viewport.get_untracked();
         lng_lat_to_screen(pos, cam.center, cam.zoom, vp).unwrap_or_default()
+    }
+
+    /// Frames `points` inside the current viewport with `padding_px` margin and emits `RegionChange`.
+    ///
+    /// No-op when `points` is empty or the padding leaves no drawable viewport area.
+    pub fn fit_bounds(&self, points: Vec<LngLat>, padding_px: Option<f64>) {
+        let vp = self.viewport.get_untracked();
+        if let Ok(camera) = fit_bounds(&points, vp, padding_px.unwrap_or(0.0)) {
+            self.fly_to(camera);
+        }
+    }
+
+    /// Centers the camera on `position`, raising the zoom to at least `min_zoom` when given,
+    /// and emits `RegionChange`.
+    pub fn center_on(&self, position: LngLat, min_zoom: Option<f64>) {
+        let mut cam = self.camera.get_untracked();
+        cam.center = position;
+        if let Some(min_zoom) = min_zoom.filter(|zoom| zoom.is_finite()) {
+            cam.zoom = cam.zoom.max(min_zoom);
+        }
+        self.fly_to(cam);
     }
 }
 

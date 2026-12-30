@@ -63,6 +63,18 @@ impl Map {
         Ok(screen_to_lng_lat(point, camera.center, camera.zoom, viewport)?)
     }
 
+    /// Computes a camera that frames `points` inside a `width` x `height` viewport with
+    /// `padding_px` margin on every side.
+    pub fn fit_bounds(
+        points: Vec<LngLat>,
+        width: u32,
+        height: u32,
+        padding_px: Option<f64>,
+    ) -> Result<MapCamera, JsError> {
+        let viewport = ViewportSize::new(width, height)?;
+        Ok(libmap_rs::fit_bounds(&points, viewport, padding_px.unwrap_or(0.0))?)
+    }
+
     /// Validates a GeoJSON string and returns the total number of parsed geometries.
     pub fn validate_geojson(geojson: String) -> Result<u32, JsError> {
         let doc = GeoJsonDocument::parse(&geojson)?;

@@ -397,6 +397,31 @@ mod native_e2e {
                         .child(text("FlyTo")),
                 )
                 .child(
+                    view()
+                        .px_3()
+                        .py_2()
+                        .on_press(move || {
+                            if let Some(api) = map_ref.api::<MapViewApi>() {
+                                api.fit_bounds(
+                                    vec![LngLat::new(0.0, 0.0), LngLat::new(10.0, 10.0)],
+                                    Some(20.0),
+                                );
+                            }
+                        })
+                        .child(text("FitAll")),
+                )
+                .child(
+                    view()
+                        .px_3()
+                        .py_2()
+                        .on_press(move || {
+                            if let Some(api) = map_ref.api::<MapViewApi>() {
+                                api.center_on(LngLat::new(2.0, 46.0), Some(8.0));
+                            }
+                        })
+                        .child(text("CenterOn")),
+                )
+                .child(
                     map_view()
                         .component_ref(&map_ref)
                         .test_id("test-map")
@@ -449,6 +474,26 @@ mod native_e2e {
             .expect("press center of MapView");
         app.wait_for("press=10.0,20.0")
             .expect("MapPress event at viewport center should match camera center");
+    }
+
+    #[test]
+    fn headless_map_view_e2e_fit_bounds_and_center_on() {
+        let server = LocalTileServer::start([32, 96, 180, 255]);
+        *HEADLESS_TILE_TEMPLATE.lock().expect("lock tile template") = Some(server.url_template());
+
+        let mut cfg = EngineConfig::new(nsh_testing::windowed_root::<TestMapApp>());
+        cfg.network = Some(Arc::new(nsh_testing::UreqNetwork::new()));
+        let mut app = nsh_testing::Headless::start(cfg).expect("start headless map app");
+
+        app.wait_for("init").expect("initial render");
+
+        app.press("FitAll").expect("press FitAll button");
+        app.wait_for("region=5.0,5.0,4.8")
+            .expect("fit_bounds should frame the two points inside the padded viewport");
+
+        app.press("CenterOn").expect("press CenterOn button");
+        app.wait_for("region=2.0,46.0,8.0")
+            .expect("center_on should center and raise the zoom to min_zoom");
     }
 
     #[test]
