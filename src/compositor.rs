@@ -128,11 +128,13 @@ pub fn composite_map_rgba(
             Some(c) => parse_css_color(c)?,
             None => DEFAULT_MARKER_RGBA,
         };
+        let size = marker.pixel_size()?;
+        let extent = f64::from(size) * 0.5 + 1.0;
         let screen = lng_lat_to_screen(marker.position, camera.center, camera.zoom, viewport)?;
         for shift_x in
-            periodic_world_shifts(screen.x - 10.0, screen.x + 10.0, marker_world_px, viewport.width)?
+            periodic_world_shifts(screen.x - extent, screen.x + extent, marker_world_px, viewport.width)?
         {
-            draw_marker_pin(&mut pixels, viewport, screen.x + shift_x, screen.y, color);
+            draw_marker_pin(&mut pixels, viewport, screen.x + shift_x, screen.y, color, size);
         }
     }
 
@@ -209,13 +211,21 @@ pub fn composite_map_rgba_isolated(
             },
             None => DEFAULT_MARKER_RGBA,
         };
+        let size = match marker.pixel_size() {
+            Ok(size) => size,
+            Err(err) => {
+                overlay_errors.push((format!("marker:{}", marker.id), err.to_string()));
+                continue;
+            },
+        };
+        let extent = f64::from(size) * 0.5 + 1.0;
         match lng_lat_to_screen(marker.position, camera.center, camera.zoom, viewport).and_then(|screen| {
-            periodic_world_shifts(screen.x - 10.0, screen.x + 10.0, marker_world_px, viewport.width)
+            periodic_world_shifts(screen.x - extent, screen.x + extent, marker_world_px, viewport.width)
                 .map(|shifts| (screen, shifts))
         }) {
             Ok((screen, shifts)) => {
                 for shift_x in shifts {
-                    draw_marker_pin(&mut pixels, viewport, screen.x + shift_x, screen.y, color);
+                    draw_marker_pin(&mut pixels, viewport, screen.x + shift_x, screen.y, color, size);
                 }
             },
             Err(err) => {
@@ -240,6 +250,10 @@ pub fn hit_test_markers<'a>(
     let vp_w = f64::from(viewport.width);
     let mut best: Option<(&'a MapMarker, f64)> = None;
     for marker in markers {
+        let marker_hit_radius = marker
+            .pixel_size()
+            .map(|size| hit_radius_px.max(f64::from(size) * 0.5 + 5.0))
+            .unwrap_or(hit_radius_px);
         let projected = lng_lat_to_screen(marker.position, camera.center, camera.zoom, viewport)?;
         let shift = if world_px > 0.0 {
             ((point.x - projected.x) / world_px).round() * world_px
@@ -247,11 +261,11 @@ pub fn hit_test_markers<'a>(
             0.0
         };
         let mx = projected.x + shift;
-        if mx < -hit_radius_px || mx > vp_w + hit_radius_px {
+        if mx < -marker_hit_radius || mx > vp_w + marker_hit_radius {
             continue;
         }
         let dist = (mx - point.x).hypot(projected.y - point.y);
-        if dist <= hit_radius_px && best.is_none_or(|(_, best_dist)| dist < best_dist) {
+        if dist <= marker_hit_radius && best.is_none_or(|(_, best_dist)| dist < best_dist) {
             best = Some((marker, dist));
         }
     }
@@ -836,11 +850,12 @@ fn rasterize_segment(
     }
 }
 
-fn draw_marker_pin(pixels: &mut [u8], viewport: ViewportSize, cx: f64, cy: f64, color: [u8; 4]) {
-    // Crisp white outer halo + colored body + white center dot.
-    draw_filled_circle(pixels, viewport, cx, cy, 9.0, [255, 255, 255, 255]);
-    draw_filled_circle(pixels, viewport, cx, cy, 7.0, color);
-    draw_filled_circle(pixels, viewport, cx, cy, 2.5, [255, 255, 255, 255]);
+fn draw_marker_pin(pixels: &mut [u8], viewport: ViewportSize, cx: f64, cy: f64, color: [u8; 4], size: f32) {
+    // Crisp white outer halo + colored body + white center dot, scaled from the 18 px pin.
+    let scale = size / crate::types::DEFAULT_MARKER_SIZE_PX;
+    draw_filled_circle(pixels, viewport, cx, cy, 9.0 * scale, [255, 255, 255, 255]);
+    draw_filled_circle(pixels, viewport, cx, cy, 7.0 * scale, color);
+    draw_filled_circle(pixels, viewport, cx, cy, 2.5 * scale, [255, 255, 255, 255]);
 }
 
 fn draw_filled_circle(

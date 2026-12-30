@@ -48,6 +48,10 @@ pub fn build_native_map_html() -> &'static str {
   const MAX_LAT = 85.05112878;
   const DRAG_THRESHOLD_PX = 2;
   const MARKER_HIT_RADIUS_PX = 14;
+  function markerSize(m) {
+    const size = Number(m && m.size);
+    return Number.isFinite(size) && size > 0 ? Math.min(256, size) : 18;
+  }
   const TILE_RETRY_MS = 1000;
   const TILE_CACHE_CAPACITY = 64;
   const MAX_STROKE_WIDTH_PX = 256;
@@ -682,12 +686,14 @@ pub fn build_native_map_html() -> &'static str {
 
     for (const m of state.markers) {
       const [sx, sy] = toScreen(m.position);
-      const shifts = periodicShifts(sx - 10, sx + 10, world, w);
+      const size = markerSize(m);
+      const scale = size / 18;
+      const shifts = periodicShifts(sx - 10 * scale, sx + 10 * scale, world, w);
       for (let s = 0; s < shifts.length; s++) {
         const mx = sx + shifts[s];
-        ctx.beginPath(); ctx.arc(mx, sy, 9, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
-        ctx.beginPath(); ctx.arc(mx, sy, 7, 0, Math.PI * 2); ctx.fillStyle = m.color || '#ef4444'; ctx.fill();
-        ctx.beginPath(); ctx.arc(mx, sy, 2.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, sy, 9 * scale, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, sy, 7 * scale, 0, Math.PI * 2); ctx.fillStyle = m.color || '#ef4444'; ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, sy, 2.5 * scale, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
       }
     }
   }
@@ -807,9 +813,10 @@ pub fn build_native_map_html() -> &'static str {
         const [mx0, my] = toScreen(m.position);
         const shift = world > 0 ? Math.round((x - mx0) / world) * world : 0;
         const mx = mx0 + shift;
-        if (mx < -MARKER_HIT_RADIUS_PX || mx > vpW + MARKER_HIT_RADIUS_PX) continue;
+        const hitRadius = Math.max(MARKER_HIT_RADIUS_PX, markerSize(m) / 2 + 5);
+        if (mx < -hitRadius || mx > vpW + hitRadius) continue;
         const dist = Math.hypot(mx - x, my - y);
-        if (dist <= MARKER_HIT_RADIUS_PX && dist < bestDist) {
+        if (dist <= hitRadius && dist < bestDist) {
           bestMarker = m;
           bestDist = dist;
         }

@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 pub use libmap_rs::tiles::{
-    DEFAULT_TILE_CACHE_MAX_BYTES, DecodedTile, MAX_TILE_BYTES, TileCache, decode_tile_bytes, expand_tile_url,
-    fetch_http_tile, fetch_http_tile_with_policy, file_url_to_local_path, read_bounded_file,
+    DEFAULT_TILE_CACHE_MAX_BYTES, DecodedTile, MAX_TILE_BYTES, TILE_USER_AGENT, TileCache, decode_tile_bytes,
+    expand_tile_url, fetch_http_tile, fetch_http_tile_with_policy, file_url_to_local_path, read_bounded_file,
     read_contained_asset, read_contained_asset_from_dirs, strip_uri_query_fragment,
 };
 use nsh_core::access::Access;

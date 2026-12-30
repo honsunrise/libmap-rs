@@ -51,6 +51,7 @@ fn portable_raster_pipeline_compiles_and_renders_on_native_and_wasm32() {
         position: LngLat::new(0.0, 0.0),
         title: None,
         color: Some("#ff0000".to_owned()),
+        size: None,
     }];
     let lines = vec![MapPolyline {
         id: "edge".to_owned(),
@@ -219,12 +220,14 @@ fn antimeridian_compositing_viewport_bounds_and_tile_cache_budget() {
             position: LngLat::new(0.0, 0.0),
             title: None,
             color: Some("not-a-color".to_owned()),
+            size: None,
         },
         MapMarker {
             id: "good".to_owned(),
             position: LngLat::new(0.0, 0.0),
             title: None,
             color: Some("lime".to_owned()),
+            size: None,
         },
     ];
     let (iso_rgba, errs) = composite_map_rgba_isolated(

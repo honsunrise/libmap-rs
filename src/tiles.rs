@@ -20,6 +20,13 @@ use crate::types::TileCoord;
 const MAX_TILE_DIMENSION: u32 = 1024;
 /// Maximum encoded tile payload size in bytes (8 MiB).
 pub const MAX_TILE_BYTES: usize = 8 * 1024 * 1024;
+/// User-Agent sent with HTTP tile requests so tile servers can identify the client,
+/// as required by the OpenStreetMap tile usage policy.
+pub const TILE_USER_AGENT: &str = concat!(
+    "libmap-rs/",
+    env!("CARGO_PKG_VERSION"),
+    " (+https://github.com/honsunrise/libmap-rs)"
+);
 /// Default hard in-memory byte budget for [`TileCache`] (128 MiB).
 pub const DEFAULT_TILE_CACHE_MAX_BYTES: usize = 128 * 1024 * 1024;
 /// Maximum HTTP redirects followed per tile request.
@@ -672,6 +679,7 @@ pub fn fetch_http_tile_with_policy(
         current_url = authorize(&current_url)?;
         let mut resp = agent
             .get(&current_url)
+            .header("User-Agent", TILE_USER_AGENT)
             .call()
             .map_err(|err| MapError::TileFetch {
                 url: current_url.clone(),

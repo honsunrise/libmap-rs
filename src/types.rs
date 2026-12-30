@@ -103,6 +103,18 @@ pub struct MapMarker {
     pub title: Option<String>,
     /// Optional CSS hex or named color (e.g., `"#ef4444"`).
     pub color: Option<String>,
+    /// Optional outer diameter in logical pixels (`None` renders the default 18 px pin).
+    pub size: Option<f32>,
+}
+
+impl MapMarker {
+    /// Validated outer diameter in logical pixels, defaulting to [`DEFAULT_MARKER_SIZE_PX`].
+    pub fn pixel_size(&self) -> Result<f32, MapError> {
+        match self.size {
+            Some(size) => validate_marker_size(size),
+            None => Ok(DEFAULT_MARKER_SIZE_PX),
+        }
+    }
 }
 
 /// A polyline overlay rendered on the map.
@@ -148,6 +160,10 @@ pub const MAX_VIEWPORT_PIXELS: usize = 4096 * 4096;
 pub const MAX_STROKE_WIDTH_PX: f32 = 256.0;
 /// Maximum permitted point radius in logical pixels for GeoJSON point overlays.
 pub const MAX_POINT_RADIUS_PX: f32 = 256.0;
+/// Default outer diameter in logical pixels of a [`MapMarker`] pin.
+pub const DEFAULT_MARKER_SIZE_PX: f32 = 18.0;
+/// Maximum permitted outer diameter in logical pixels for [`MapMarker`] pins.
+pub const MAX_MARKER_SIZE_PX: f32 = 256.0;
 
 /// Validates that `width` is finite and within `(0, MAX_STROKE_WIDTH_PX]`.
 pub fn validate_stroke_width(width: f32) -> Result<f32, MapError> {
@@ -157,6 +173,16 @@ pub fn validate_stroke_width(width: f32) -> Result<f32, MapError> {
         )));
     }
     Ok(width)
+}
+
+/// Validates that `size` is finite and within `(0, MAX_MARKER_SIZE_PX]`.
+pub fn validate_marker_size(size: f32) -> Result<f32, MapError> {
+    if !size.is_finite() || size <= 0.0 || size > MAX_MARKER_SIZE_PX {
+        return Err(MapError::InvalidInput(format!(
+            "marker size must be finite in (0, {MAX_MARKER_SIZE_PX}], got {size}"
+        )));
+    }
+    Ok(size)
 }
 
 /// Validates that `radius` is finite and within `(0, MAX_POINT_RADIUS_PX]`.
