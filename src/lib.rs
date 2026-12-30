@@ -1,6 +1,7 @@
 //! Pure-Rust Web Mercator projection, slippy-map tile cache and fetcher, RFC 7946 GeoJSON
 //! parser, marker/polyline geometry, and straight-RGBA8 software map compositor.
 
+pub mod cluster;
 pub mod compositor;
 pub mod error;
 pub mod geojson;
@@ -8,6 +9,10 @@ pub mod projection;
 pub mod tiles;
 pub mod types;
 
+pub use cluster::{
+    ClusterOptions, DEFAULT_CLUSTER_DEG, DEFAULT_CLUSTER_MIN_ZOOM, JITTER_EPS_DEG, MapCluster, MarkerLayer,
+    cluster_markers, jitter_position, marker_layer,
+};
 pub use compositor::{
     DEFAULT_BACKGROUND_RGBA, DEFAULT_GRID_RGBA, DEFAULT_MARKER_RGBA, DEFAULT_POLYLINE_RGBA,
     composite_map_rgba, composite_map_rgba_isolated, hit_test_markers,
