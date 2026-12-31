@@ -18,6 +18,9 @@ fn macos_components(components: &nsh_platform_macos::Components) {
 #[cfg(any(target_os = "ios", target_os = "macos"))]
 mod mapview;
 
+#[cfg(target_os = "macos")]
+mod mapkit;
+
 #[cfg(any(target_os = "ios", target_os = "macos"))]
 use std::rc::Rc;
 
@@ -32,14 +35,24 @@ pub fn factory() -> platform::ComponentFactory {
     Rc::new(|context| Box::new(mapview::AppleMapView::new(context)))
 }
 
-/// Registers `nsh-map.mapview` with an `AppView`.
+/// Creates the `nsh-map.mapkit` (MKMapView) native component factory.
+#[cfg(target_os = "macos")]
+pub fn mapkit_factory() -> platform::ComponentFactory {
+    Rc::new(|context| Box::new(mapkit::MapKitMapView::new(context)))
+}
+
+/// Registers `nsh-map.mapview` (and the macOS `nsh-map.mapkit` host) with an `AppView`.
 #[cfg(any(target_os = "ios", target_os = "macos"))]
 pub fn register(app: &platform::AppView) {
     app.register_component(nsh_map::COMPONENT_NAME, factory());
+    #[cfg(target_os = "macos")]
+    app.register_component(nsh_map::MAPKIT_COMPONENT_NAME, mapkit_factory());
 }
 
-/// Registers `nsh-map.mapview` on a platform component registry.
+/// Registers `nsh-map.mapview` (and the macOS `nsh-map.mapkit` host) on a platform component registry.
 #[cfg(any(target_os = "ios", target_os = "macos"))]
 pub fn register_components(components: &platform::Components) {
     components.register(nsh_map::COMPONENT_NAME, factory());
+    #[cfg(target_os = "macos")]
+    components.register(nsh_map::MAPKIT_COMPONENT_NAME, mapkit_factory());
 }

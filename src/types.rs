@@ -129,6 +129,11 @@ pub enum MapRenderMode {
     Raster,
     /// Host-registered native view (`nsh-map.mapview`) via platform adapters.
     Native,
+    /// Apple `MKMapView` host (`nsh-map.mapkit`, macOS) with native annotations, polylines,
+    /// and an `MKTileOverlay` for the tile URL template.
+    #[cfg_attr(feature = "nsh", prop(rename = "mapkit"))]
+    #[serde(rename = "mapkit")]
+    MapKit,
 }
 
 /// Integer slippy-map tile coordinate (`z/x/y`).

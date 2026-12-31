@@ -1,8 +1,5 @@
 {
   "name": "nsh-map",
   "version": "0.1.2",
-  "nsh": "^0.12.0",
-  "exports": {
-    ".": "./src/lib.rs"
-  }
+  "nsh": "^0.12.0"
 }

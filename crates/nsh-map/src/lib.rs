@@ -9,18 +9,19 @@ pub mod tiles;
 use std::collections::HashMap;
 
 pub use component::{
-    COMPONENT_NAME, MAP_PRESS_EVENT, MARKER_PRESS_EVENT, MapView, MapViewApi, MapViewEvent, MapViewProps,
-    NativeMapView, REGION_CHANGE_EVENT, TILE_ERROR_EVENT, map_view, native_map_view,
+    COMPONENT_NAME, MAP_PRESS_EVENT, MAPKIT_COMPONENT_NAME, MARKER_PRESS_EVENT, MapView, MapViewApi,
+    MapViewEvent, MapViewProps, NativeMapView, REGION_CHANGE_EVENT, TILE_ERROR_EVENT, map_view,
+    native_map_view,
 };
 pub use libmap_rs::{
     DEFAULT_BACKGROUND_RGBA, DEFAULT_GRID_RGBA, DEFAULT_MARKER_RGBA, DEFAULT_POLYLINE_RGBA,
     DEFAULT_TILE_CACHE_MAX_BYTES, DecodedTile, GeoJsonDocument, GeoJsonFeature, GeoJsonGeometry,
-    GeoJsonStyle, LngLat, MAX_MERCATOR_LAT, MAX_POINT_RADIUS_PX, MAX_STROKE_WIDTH_PX, MAX_VIEWPORT_PIXELS,
-    MAX_ZOOM, MIN_ZOOM, MapCamera, MapError, MapMarker, MapPolyline, MapRenderMode, ScreenPoint, TILE_SIZE,
-    TileCache, TileCoord, TilePlacement, ViewportSize, clamp_lat, clamp_zoom, composite_map_rgba,
-    decode_tile_bytes, expand_tile_url, hit_test_markers, lng_lat_to_norm, lng_lat_to_screen,
-    lng_lat_to_tile, norm_to_lng_lat, pan_center, parse_css_color, screen_to_lng_lat, visible_tiles,
-    wrap_lng,
+    GeoJsonStyle, LngLat, MAPKIT_MAX_ZOOM, MAX_MERCATOR_LAT, MAX_POINT_RADIUS_PX, MAX_STROKE_WIDTH_PX,
+    MAX_VIEWPORT_PIXELS, MAX_ZOOM, MIN_ZOOM, MapCamera, MapError, MapMarker, MapPolyline, MapRenderMode,
+    ScreenPoint, TILE_SIZE, TileCache, TileCoord, TilePlacement, ViewportSize, clamp_lat, clamp_zoom,
+    composite_map_rgba, decode_tile_bytes, expand_tile_url, hit_test_markers, lng_lat_to_norm,
+    lng_lat_to_screen, lng_lat_to_tile, norm_to_lng_lat, pan_center, parse_css_color, screen_to_lng_lat,
+    visible_tiles, wrap_lng,
 };
 use nsh_core::element::{JsError, Registry, System, module, native_module};
 pub use tiles::{

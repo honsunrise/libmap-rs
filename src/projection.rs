@@ -13,6 +13,8 @@ pub const TILE_SIZE: f64 = 256.0;
 pub const MIN_ZOOM: f64 = 0.0;
 /// Maximum supported zoom level.
 pub const MAX_ZOOM: f64 = 22.0;
+/// Maximum zoom level the Apple MapKit host accepts (`MKMapView` clamps finer regions).
+pub const MAPKIT_MAX_ZOOM: f64 = 19.0;
 
 /// Screen-space placement for a visible tile at integer zoom `coord.z`.
 #[derive(Clone, Copy, Debug, PartialEq)]

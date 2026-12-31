@@ -15,9 +15,9 @@ pub use compositor::{
 pub use error::MapError;
 pub use geojson::{GeoJsonDocument, GeoJsonFeature, GeoJsonGeometry, GeoJsonStyle};
 pub use projection::{
-    MAX_MERCATOR_LAT, MAX_ZOOM, MIN_ZOOM, TILE_SIZE, TilePlacement, clamp_lat, clamp_zoom, lng_lat_to_norm,
-    lng_lat_to_screen, lng_lat_to_tile, norm_to_lng_lat, pan_center, screen_to_lng_lat, visible_tiles,
-    wrap_lng,
+    MAPKIT_MAX_ZOOM, MAX_MERCATOR_LAT, MAX_ZOOM, MIN_ZOOM, TILE_SIZE, TilePlacement, clamp_lat, clamp_zoom,
+    lng_lat_to_norm, lng_lat_to_screen, lng_lat_to_tile, norm_to_lng_lat, pan_center, screen_to_lng_lat,
+    visible_tiles, wrap_lng,
 };
 pub use tiles::{
     DEFAULT_TILE_CACHE_MAX_BYTES, DecodedTile, MAX_TILE_BYTES, TileCache, decode_tile_bytes, expand_tile_url,
